@@ -519,13 +519,12 @@
       box-shadow: 0 8px 20px rgba(58, 39, 74, 0.2);
       cursor: pointer;
       transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
-      animation: musicPulse 2.2s ease-in-out infinite;
+      overflow: visible;
     }
 
     .music-icon {
       display: inline-block;
       transform-origin: center;
-      animation: iconCall 1.08s ease-in-out infinite;
     }
 
     .music-btn:hover,
@@ -545,6 +544,40 @@
       0%, 100% { transform: scale(1); }
       45% { transform: scale(1.28); }
       70% { transform: scale(1.08); }
+    }
+
+    .music-btn.calling {
+      animation: musicPulse 1s ease-in-out infinite;
+    }
+
+    .music-btn.calling::before,
+    .music-btn.calling::after {
+      content: "";
+      position: absolute;
+      inset: -8px;
+      border-radius: 999px;
+      border: 2px solid rgba(178, 127, 160, 0.45);
+      pointer-events: none;
+      animation: callRing 1.25s ease-out infinite;
+    }
+
+    .music-btn.calling::after {
+      animation-delay: 0.5s;
+    }
+
+    .music-btn.calling .music-icon {
+      animation: iconCall 0.65s ease-in-out infinite;
+    }
+
+    @keyframes callRing {
+      0% {
+        transform: scale(0.95);
+        opacity: 0.65;
+      }
+      100% {
+        transform: scale(1.45);
+        opacity: 0;
+      }
     }
 
     .begin-hint {
@@ -639,7 +672,7 @@
     <section class="section" id="section-celebrate">
       <div class="panel celebrate-panel">
         <div class="emoji-rain" id="emojiRainLayer"></div>
-        <h2 class="celebrate-title">Happy Matriculation Favour 🎓</h2>
+        <h2 class="celebrate-title">Happy Matriculation Merril 🎓</h2>
         <p class="celebrate-note">You did it. Keep this calm confidence and own your next chapter.</p>
         <button class="btn" id="toPasswordBtn">Continue</button>
       </div>
@@ -690,7 +723,7 @@ Congratulations again. This is only the beginning for you.</p>
   <div class="balloons" id="balloonLayer"></div>
 
   <audio id="bgMusic" src="Konoha Peace.mp3" loop preload="none"></audio>
-  <button class="music-btn" id="musicToggle" aria-pressed="false" aria-label="Toggle music">
+  <button class="music-btn calling" id="musicToggle" aria-pressed="false" aria-label="Toggle music">
     <span class="music-icon" id="musicIcon">🎵✖</span>
   </button>
 
@@ -935,8 +968,14 @@ Congratulations again. This is only the beginning for you.`);
     const musicIcon = document.getElementById("musicIcon");
     const bgMusic = document.getElementById("bgMusic");
     bgMusic.volume = 0.28;
+    let musicPromptActive = true;
 
     musicToggle.addEventListener("click", () => {
+      if (musicPromptActive) {
+        musicToggle.classList.remove("calling");
+        musicPromptActive = false;
+      }
+
       if (!bgMusic.paused) {
         bgMusic.pause();
         bgMusic.currentTime = 0;
